@@ -8,18 +8,16 @@ import java.util.List;
 import java.util.Optional;
 
 public interface PatientService {
-    
-    // US1: Patient Admission
+
     Optional<Patient> searchPatientBySSN(String socialSecurityNumber);
     
     Patient registerNewPatient(Patient patient, VitalSign vitalSign, int nurseId);
     
     Patient addToWaitingQueue(Patient patient);
-    
-    // US2: View Registered Patients  
-    List<Patient> getPatientsByRegistrationDate(LocalDate date);
-    
+
+    List<Patient> getPatientsInWaitingQueueByRegistrationDate(LocalDate date, int nurseId);
+
     List<Patient> getPatientsInWaitingQueue();
-    
+
     Patient addVitalSigns(int patientId, VitalSign vitalSign);
 }

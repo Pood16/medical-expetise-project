@@ -27,18 +27,15 @@ public class WaitingQueueServiceImpl implements WaitingQueueService {
     public WaitingQueue addPatientToQueue(int patientId) {
         Optional<Patient> patientOpt = patientDao.findById(patientId);
         if (patientOpt.isPresent()) {
-            // Check if patient already in queue
             Optional<WaitingQueue> existingQueue = waitingQueueDao.findByPatientId(patientId);
             if (existingQueue.isPresent()) {
                 return existingQueue.get();
             }
-            
-            // Create new queue entry
+
             int queueNumber = waitingQueueDao.getNextQueueNumber();
             WaitingQueue queue = new WaitingQueue();
             queue.setPatient(patientOpt.get());
             queue.setQueueNumber(queueNumber);
-            queue.setEstimatedWaitTime(getEstimatedWaitTime(queueNumber));
             queue.setStatus(QueueStatus.WAITING);
             
             return waitingQueueDao.save(queue);
@@ -56,20 +53,13 @@ public class WaitingQueueServiceImpl implements WaitingQueueService {
         Optional<WaitingQueue> queueOpt = waitingQueueDao.findByPatientId(patientId);
         if (queueOpt.isPresent()) {
             WaitingQueue queue = queueOpt.get();
-            queue.setStatus(QueueStatus.SERVED);
+            queue.setStatus(QueueStatus.COMPLETED);
+
+            waitingQueueDao.delete(queue);
             
-            // Update patient status
-            Patient patient = queue.getPatient();
-            patient.setInWaitingQueue(false);
-            patientDao.update(patient);
-            
-            return waitingQueueDao.update(queue);
+            return queue;
         }
         throw new IllegalArgumentException("Patient not found in queue with id: " + patientId);
     }
-    
-    @Override
-    public int getEstimatedWaitTime(int queueNumber) {
-        return (queueNumber - 1) * AVERAGE_CONSULTATION_TIME;
-    }
+
 }

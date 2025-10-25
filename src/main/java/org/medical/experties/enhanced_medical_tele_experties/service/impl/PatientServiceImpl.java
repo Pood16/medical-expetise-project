@@ -36,21 +36,18 @@ public class PatientServiceImpl implements PatientService {
     
     @Override
     public Patient registerNewPatient(Patient patient, VitalSign vitalSign, int nurseId) {
-        // Set nurse who registered the patient
+
         Optional<Nurse> nurse = userDao.findById(nurseId).map(u -> (Nurse) u);
         if (nurse.isPresent()) {
             patient.setRegisteredBy(nurse.get());
         }
-        
-        // Save patient
+
         Patient savedPatient = patientDao.save(patient);
-        
-        // Add vital signs
+
         vitalSign.setPatient(savedPatient);
         vitalSignDao.save(vitalSign);
-        
-        // Add to waiting queue
-        waitingQueueService.addPatientToQueue(savedPatient.getId());
+
+        addToWaitingQueue(savedPatient);
         
         return savedPatient;
     }
@@ -58,27 +55,33 @@ public class PatientServiceImpl implements PatientService {
     @Override
     public Patient addToWaitingQueue(Patient patient) {
         waitingQueueService.addPatientToQueue(patient.getId());
-        patient.setInWaitingQueue(true);
-        return patientDao.update(patient);
+        return patient;
     }
     
     @Override
-    public List<Patient> getPatientsByRegistrationDate(LocalDate date) {
-        return patientDao.findByRegistrationDate(date);
+    public List<Patient> getPatientsInWaitingQueueByRegistrationDate(LocalDate date, int nurseId) {
+        return patientDao.findByRegistrationDate(date)
+                .stream()
+                .filter(p->p.getRegisteredBy().getId() == nurseId)
+                .filter(p->p.getInWaitingQueue())
+                .toList();
     }
-    
-    @Override
-    public List<Patient> getPatientsInWaitingQueue() {
+
+   @Override
+   public List<Patient> getPatientsInWaitingQueue(){
         return patientDao.findInWaitingQueue();
-    }
+   }
     
+
     @Override
     public Patient addVitalSigns(int patientId, VitalSign vitalSign) {
         Optional<Patient> patientOpt = patientDao.findById(patientId);
         if (patientOpt.isPresent()) {
-            vitalSign.setPatient(patientOpt.get());
+            Patient patient = patientOpt.get();
+            vitalSign.setPatient(patient);
             vitalSignDao.save(vitalSign);
-            return patientOpt.get();
+            addToWaitingQueue(patient);
+            return patient;
         }
         throw new IllegalArgumentException("Patient not found with id: " + patientId);
     }

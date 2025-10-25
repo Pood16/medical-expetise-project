@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import org.medical.experties.enhanced_medical_tele_experties.enums.Gender;
+import org.medical.experties.enhanced_medical_tele_experties.enums.QueueStatus;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -47,8 +48,7 @@ public class Patient {
     @Column(name = "health_insurance")
     private String healthInsurance;
 
-    @Column(name = "in_waiting_queue", nullable = false)
-    private Boolean inWaitingQueue;
+
 
     @Enumerated(EnumType.STRING)
     private Gender gender;
@@ -75,9 +75,7 @@ public class Patient {
     public void onCreate(){
         this.registeredAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
-        if (this.inWaitingQueue == null) {
-            this.inWaitingQueue = true;
-        }
+
     }
 
     @PreUpdate
@@ -95,8 +93,8 @@ public class Patient {
     @OneToMany(mappedBy = "patient", fetch = FetchType.LAZY)
     private List<Consultation> listOfConsultations = new ArrayList<>();
 
-    @OneToMany(mappedBy = "patient", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private List<WaitingQueue> queueEntries = new ArrayList<>();
+    @OneToOne(mappedBy = "patient", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private WaitingQueue queueEntry;
 
     public Patient() {}
 
@@ -105,7 +103,7 @@ public class Patient {
         this.lastName = lastName;
         this.birthDate = birthDate;
         this.socialSecurityNumber = socialSecurityNumber;
-        this.inWaitingQueue = true;
+
     }
 
 
@@ -174,12 +172,11 @@ public class Patient {
         this.healthInsurance = healthInsurance;
     }
 
-    public Boolean getInWaitingQueue() {
-        return inWaitingQueue;
+    public boolean getInWaitingQueue() {
+        return queueEntry != null && queueEntry.getStatus() == QueueStatus.WAITING;
     }
-
-    public void setInWaitingQueue(Boolean inWaitingQueue) {
-        this.inWaitingQueue = inWaitingQueue;
+    public QueueStatus getInWaitingQueueStatus() {
+        return queueEntry.getStatus();
     }
 
     public Gender getGender() {
@@ -241,12 +238,12 @@ public class Patient {
         this.updatedAt = updatedAt;
     }
 
-    public List<WaitingQueue> getQueueEntries() {
-        return queueEntries;
+    public WaitingQueue getQueueEntry() {
+        return queueEntry;
     }
 
-    public void setQueueEntries(List<WaitingQueue> queueEntries) {
-        this.queueEntries = queueEntries;
+    public void setQueueEntry(WaitingQueue queueEntry) {
+        this.queueEntry = queueEntry;
     }
 
     public BigDecimal calculateBMI() {
@@ -263,6 +260,13 @@ public class Patient {
         return vitalSignsList.stream()
                 .max((v1, v2) -> v1.getRecordedAt().compareTo(v2.getRecordedAt()))
                 .orElse(null);
+    }
+    
+    public int getAge() {
+        if (birthDate != null) {
+            return LocalDate.now().getYear() - birthDate.getYear();
+        }
+        return 0;
     }
 
     public List<VitalSign> getVitalSignsList() {

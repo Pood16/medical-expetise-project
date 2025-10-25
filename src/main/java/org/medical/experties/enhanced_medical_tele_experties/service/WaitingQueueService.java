@@ -11,6 +11,5 @@ public interface WaitingQueueService {
     List<WaitingQueue> getWaitingQueue();
     
     WaitingQueue removePatientFromQueue(int patientId);
-    
-    int getEstimatedWaitTime(int queueNumber);
+
 }
