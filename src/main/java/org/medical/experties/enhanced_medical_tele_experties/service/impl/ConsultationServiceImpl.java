@@ -10,6 +10,7 @@ import org.medical.experties.enhanced_medical_tele_experties.entity.Generalist;
 import org.medical.experties.enhanced_medical_tele_experties.entity.Patient;
 import org.medical.experties.enhanced_medical_tele_experties.entity.TechnicalProcedure;
 import org.medical.experties.enhanced_medical_tele_experties.enums.ConsultationStatus;
+import org.medical.experties.enhanced_medical_tele_experties.enums.ProcedureType;
 import org.medical.experties.enhanced_medical_tele_experties.service.ConsultationService;
 
 import java.math.BigDecimal;
@@ -72,7 +73,7 @@ public class ConsultationServiceImpl implements ConsultationService {
             Consultation consultation = consultationOpt.get();
             consultation.setDiagnostic(diagnostic);
             consultation.setTreatment(treatment);
-            consultation.setStatus(ConsultationStatus.COMPLETED);
+            consultation.setStatus(ConsultationStatus.TERMINATED);
             return consultationDao.update(consultation);
         }
         throw new IllegalArgumentException("Consultation not found with id: " + consultationId);
@@ -106,5 +107,41 @@ public class ConsultationServiceImpl implements ConsultationService {
     @Override
     public List<Consultation> getConsultationsByStatus(ConsultationStatus status) {
         return consultationDao.findByStatus(status);
+    }
+    
+    @Override
+    public List<Consultation> getConsultationsByGeneralistWithRelationships(int generalistId) {
+        return consultationDao.findByGeneralistIdWithRelationships(generalistId);
+    }
+    
+    @Override
+    public Optional<Consultation> getConsultationByIdWithRelationships(int consultationId) {
+        return consultationDao.findByIdWithRelationships(consultationId);
+    }
+    
+    @Override
+    public Consultation completeConsultationWithProcedures(int consultationId, String diagnostic, String treatment, List<String> procedureTypes) {
+        Optional<Consultation> consultationOpt = consultationDao.findById(consultationId);
+        if (consultationOpt.isPresent()) {
+            Consultation consultation = consultationOpt.get();
+            consultation.setDiagnostic(diagnostic);
+            consultation.setTreatment(treatment);
+            consultation.setStatus(ConsultationStatus.TERMINATED);
+
+            if (procedureTypes != null && !procedureTypes.isEmpty()) {
+                for (String procedureTypeStr : procedureTypes) {
+                    try {
+                        ProcedureType procedureType = ProcedureType.valueOf(procedureTypeStr);
+                        TechnicalProcedure procedure = new TechnicalProcedure(procedureType, consultation);
+                        procedureDao.save(procedure);
+                    } catch (IllegalArgumentException e) {
+                        System.err.println("procedure type not valid");
+                    }
+                }
+            }
+            
+            return consultationDao.update(consultation);
+        }
+        throw new IllegalArgumentException("Consultation not found with id: " + consultationId);
     }
 }

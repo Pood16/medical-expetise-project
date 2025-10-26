@@ -59,7 +59,7 @@ public class ExpertiseServiceImpl implements ExpertiseService {
         
         if (consultation.isPresent() && specialist.isPresent() && timeSlot.isPresent()) {
             // Update consultation status
-            consultation.get().setStatus(ConsultationStatus.PENDING_SPECIALIST_OPINION);
+            consultation.get().setStatus(ConsultationStatus.AWAITING_SPECIALIST_APPROVE);
             consultationDao.update(consultation.get());
             
             // Reserve time slot

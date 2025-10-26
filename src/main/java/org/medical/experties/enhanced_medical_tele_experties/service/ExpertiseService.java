@@ -11,24 +11,20 @@ import org.medical.experties.enhanced_medical_tele_experties.enums.Specialty;
 import java.util.List;
 
 public interface ExpertiseService {
-    
-    // US3: Request Expertise
+
     List<Specialist> getSpecialistsBySpecialty(Specialty specialty);
     
     List<Specialist> getSpecialistsBySpecialtyOrderByFee(Specialty specialty);
     
     List<TimeSlot> getAvailableTimeSlots(int specialistId);
     
-    ExpertiseRequest createExpertiseRequest(int consultationId, int specialistId, int timeSlotId, 
-                                          String question, Priority priority);
-    
-    // US7: View Expertise Requests
+    ExpertiseRequest createExpertiseRequest(int consultationId, int specialistId, int timeSlotId, String question, Priority priority);
+
     List<ExpertiseRequest> getExpertiseRequestsBySpecialist(int specialistId);
-    
+
     List<ExpertiseRequest> getExpertiseRequestsBySpecialistAndStatus(int specialistId, ExpertiseRequestStatus status);
     
     List<ExpertiseRequest> getExpertiseRequestsBySpecialistAndPriority(int specialistId, Priority priority);
-    
-    // US8: Respond to Expertise
+
     ExpertiseResponse respondToExpertise(int requestId, String opinion, String recommendations);
 }

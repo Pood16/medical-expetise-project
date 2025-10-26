@@ -29,7 +29,7 @@ public class HomeServlet extends HttpServlet {
             case NURSE:
                 return "/nurse/dashboard";
             case GENERALIST:
-                return "/generalist/dashboard";
+                return "/generalist/patients";
             case SPECIALIST:
                 return "/specialist/dashboard";
             default:

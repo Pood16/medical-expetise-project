@@ -69,7 +69,7 @@ public class PatientServiceImpl implements PatientService {
 
    @Override
    public List<Patient> getPatientsInWaitingQueue(){
-        return patientDao.findInWaitingQueue();
+        return patientDao.findPatientsInWaitingQueueWithLatesVitalSigns();
    }
     
 
@@ -84,5 +84,15 @@ public class PatientServiceImpl implements PatientService {
             return patient;
         }
         throw new IllegalArgumentException("Patient not found with id: " + patientId);
+    }
+    
+    @Override
+    public Optional<Patient> findByIdWithRelationships(int patientId) {
+        return patientDao.findByIdWithRelationships(patientId);
+    }
+
+    @Override
+    public Optional<Patient> getPatientWithResourcesById(Integer id){
+        return patientDao.findByIdWithRelationships(id);
     }
 }

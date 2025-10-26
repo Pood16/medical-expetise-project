@@ -10,7 +10,7 @@ import org.medical.experties.enhanced_medical_tele_experties.util.SessionUtil;
 
 import java.io.IOException;
 
-@WebServlet({"/generalist/dashboard", "/specialist/dashboard"})
+@WebServlet({"/specialist/dashboard"})
 public class DashboardServlet extends HttpServlet {
     
     @Override
@@ -26,8 +26,6 @@ public class DashboardServlet extends HttpServlet {
     
     private String getDashboardView(Role role) {
         switch (role) {
-            case GENERALIST:
-                return "/WEB-INF/views/generalist/dashboard.jsp";
             case SPECIALIST:
                 return "/WEB-INF/views/specialist/dashboard.jsp";
             default:

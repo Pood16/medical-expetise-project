@@ -20,4 +20,8 @@ public interface PatientService {
     List<Patient> getPatientsInWaitingQueue();
 
     Patient addVitalSigns(int patientId, VitalSign vitalSign);
+    
+    Optional<Patient> findByIdWithRelationships(int patientId);
+
+    Optional<Patient> getPatientWithResourcesById(Integer id);
 }

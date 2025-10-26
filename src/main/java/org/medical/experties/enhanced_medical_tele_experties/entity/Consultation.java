@@ -173,7 +173,7 @@ public class Consultation {
     }
 
     private void validateStatusTransition(ConsultationStatus currentStatus, ConsultationStatus newStatus) {
-        if (currentStatus == ConsultationStatus.COMPLETED && newStatus != ConsultationStatus.COMPLETED) {
+        if (currentStatus == ConsultationStatus.TERMINATED && newStatus != ConsultationStatus.TERMINATED) {
             throw new IllegalStateException("Cannot change status from COMPLETED");
         }
         if (currentStatus == ConsultationStatus.CANCELLED && newStatus != ConsultationStatus.CANCELLED) {

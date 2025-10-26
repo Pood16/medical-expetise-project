@@ -11,8 +11,10 @@ public interface PatientDao extends GenericDao<Patient, Integer> {
     Optional<Patient> findBySocialSecurityNumber(String ssn);
     
     List<Patient> findByRegistrationDate(LocalDate date);
-    
-    List<Patient> findInWaitingQueue();
-    
+
     List<Patient> findByNurseId(int nurseId);
+    
+    List<Patient> findPatientsInWaitingQueueWithLatesVitalSigns();
+    
+    Optional<Patient> findByIdWithRelationships(Integer id);
 }

@@ -6,17 +6,19 @@ import org.medical.experties.enhanced_medical_tele_experties.enums.ConsultationS
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
 public interface ConsultationService {
     
-    // US1: Create a Consultation
+
     Consultation createConsultation(int patientId, int generalistId, String reason, String observations);
     
     Consultation updateConsultation(int consultationId, String observations, String diagnostic, String treatment);
     
     Consultation completeConsultation(int consultationId, String diagnostic, String treatment);
     
-    // US4: View Total Cost
+    Consultation completeConsultationWithProcedures(int consultationId, String diagnostic, String treatment, List<String> procedureTypes);
+
     BigDecimal calculateTotalCost(int consultationId);
     
     Consultation addTechnicalProcedure(int consultationId, TechnicalProcedure procedure);
@@ -24,4 +26,10 @@ public interface ConsultationService {
     List<Consultation> getConsultationsByGeneralist(int generalistId);
     
     List<Consultation> getConsultationsByStatus(ConsultationStatus status);
+    
+    List<Consultation> getConsultationsByGeneralistWithRelationships(int generalistId);
+    
+    Optional<Consultation> getConsultationByIdWithRelationships(int consultationId);
+
+    
 }
