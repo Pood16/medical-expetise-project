@@ -86,7 +86,6 @@
         .tab-content.active {
             display: block;
         }
-        
         .btn {
             background: var(--accent);
             color: white;
@@ -99,7 +98,6 @@
             text-decoration: none;
             display: inline-block;
         }
-        
         .btn:hover { background: var(--accent-hover); }
         .btn-secondary { background: var(--bg-tertiary); color: var(--text-secondary); }
         .btn-secondary:hover { background: #444; }
@@ -108,26 +106,22 @@
         .btn-warning { background: var(--warning); }
         .btn-warning:hover { background: #b8860b; }
         .btn-small { padding: 0.25rem 0.5rem; font-size: 0.8rem; }
-        
         .alert {
             padding: 1rem;
             border-radius: var(--radius);
             margin-bottom: 1rem;
             border: 1px solid;
         }
-        
         .alert-success {
             background: #263d2b;
             color: var(--success);
             border-color: var(--success);
         }
-        
         .alert-error {
             background: #3d2222;
             color: var(--error);
             border-color: var(--error);
         }
-        
         table {
             width: 100%;
             border-collapse: collapse;
@@ -136,57 +130,25 @@
             overflow: hidden;
 
         }
-        
         th, td {
             padding: 1rem;
             text-align: center;
             border-bottom: 1px solid var(--border-color);
         }
-        
         th {
             background: var(--bg-tertiary);
             color: var(--text-secondary);
             font-weight: 500;
         }
-        
         tr:hover { background: var(--bg-tertiary); }
-        
-        .status-badge {
-            padding: 0.25rem 0.5rem;
-            border-radius: 4px;
-            font-size: 0.8rem;
-            font-weight: 500;
-        }
-        
-        .status-pending {
-            background: rgba(209, 160, 0, 0.2);
-            color: var(--warning);
-        }
-        
-        .status-completed {
-            background: rgba(46, 204, 113, 0.2);
-            color: var(--success);
-        }
-        
-        .status-pending-opinion {
-            background: rgba(47, 128, 237, 0.2);
-            color: var(--accent);
-        }
-        
         .empty-state {
             text-align: center;
             padding: 3rem;
             color: var(--text-secondary);
         }
-        
         .empty-state h3 {
             margin-bottom: 1rem;
             color: var(--text-primary);
-        }
-        
-        .actions {
-            display: flex;
-            gap: 0.5rem;
         }
     </style>
 </head>
@@ -219,7 +181,7 @@
             <a href="${pageContext.request.contextPath}/generalist/consultations">Consultations</a>
         </button>
         <button class="nav-tab">
-            <a href="${pageContext.request.contextPath}/generalist/dashboard">Expertise Requests</a>
+            <a href="${pageContext.request.contextPath}/generalist/requests">Expertise Requests</a>
         </button>
     </div>
     

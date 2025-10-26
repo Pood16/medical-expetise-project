@@ -62,6 +62,8 @@ public class ConsultationDaoImpl extends GenericDaoImpl<Consultation, Integer> i
                 "LEFT JOIN FETCH c.patient " +
                 "LEFT JOIN FETCH c.generalist " +
                 "LEFT JOIN FETCH c.technicalProcedures " +
+                "LEFT JOIN FETCH c.expertiseRequest er " +
+                "LEFT JOIN FETCH er.specialist " +
                 "WHERE c.generalist.id = :generalistId " +
                 "ORDER BY c.consultationDate DESC", Consultation.class)
                 .setParameter("generalistId", generalistId)
@@ -76,13 +78,15 @@ public class ConsultationDaoImpl extends GenericDaoImpl<Consultation, Integer> i
         EntityManager em = getEntityManager();
         try {
             List<Consultation> consultations = em.createQuery(
-                "SELECT DISTINCT c FROM Consultation c " +
-                "LEFT JOIN FETCH c.patient " +
-                "LEFT JOIN FETCH c.generalist " +
-                "LEFT JOIN FETCH c.technicalProcedures " +
-                "WHERE c.id = :consultationId", Consultation.class)
-                .setParameter("consultationId", consultationId)
-                .getResultList();
+                            "SELECT DISTINCT c FROM Consultation c " +
+                                    "INNER JOIN FETCH c.patient " +
+                                    "INNER JOIN FETCH c.generalist " +
+                                    "LEFT JOIN FETCH c.technicalProcedures " +
+                                    "LEFT JOIN FETCH c.expertiseRequest er " +
+                                    "LEFT JOIN FETCH er.specialist " +
+                                    "WHERE c.id = :consultationId", Consultation.class)
+                    .setParameter("consultationId", consultationId)
+                    .getResultList();
             return consultations.isEmpty() ? Optional.empty() : Optional.of(consultations.get(0));
         } finally {
             em.close();

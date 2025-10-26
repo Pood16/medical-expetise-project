@@ -67,4 +67,43 @@ public class ExpertiseRequestDaoImpl extends GenericDaoImpl<ExpertiseRequest, In
             em.close();
         }
     }
+    
+    @Override
+    public List<ExpertiseRequest> findBySpecialistIdWithRelationships(int specialistId) {
+        EntityManager em = getEntityManager();
+        try {
+            return em.createQuery(
+                "SELECT er FROM ExpertiseRequest er " +
+                "LEFT JOIN FETCH er.consultation c " +
+                "LEFT JOIN FETCH c.patient p " +
+                "LEFT JOIN FETCH er.timeSlot ts " +
+                "LEFT JOIN FETCH er.response resp " +
+                "WHERE er.specialist.id = :specialistId " +
+                "ORDER BY er.priority DESC, er.createdAt ASC", ExpertiseRequest.class)
+                .setParameter("specialistId", specialistId)
+                .getResultList();
+        } finally {
+            em.close();
+        }
+    }
+    
+    @Override
+    public List<ExpertiseRequest> findByGeneralistId(int generalistId) {
+        EntityManager em = getEntityManager();
+        try {
+            return em.createQuery(
+                "SELECT er FROM ExpertiseRequest er " +
+                "LEFT JOIN FETCH er.consultation c " +
+                "LEFT JOIN FETCH c.patient p " +
+                "LEFT JOIN FETCH er.specialist s " +
+                "LEFT JOIN FETCH er.timeSlot ts " +
+                "LEFT JOIN FETCH er.response resp " +
+                "WHERE c.generalist.id = :generalistId " +
+                "ORDER BY er.createdAt DESC", ExpertiseRequest.class)
+                .setParameter("generalistId", generalistId)
+                .getResultList();
+        } finally {
+            em.close();
+        }
+    }
 }

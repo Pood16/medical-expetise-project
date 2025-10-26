@@ -119,4 +119,14 @@ public class ExpertiseServiceImpl implements ExpertiseService {
         }
         throw new IllegalArgumentException("Expertise request not found with id: " + requestId);
     }
+    
+    @Override
+    public List<ExpertiseRequest> getExpertiseRequestsWithRelationships(int specialistId) {
+        return expertiseRequestDao.findBySpecialistIdWithRelationships(specialistId);
+    }
+    
+    @Override
+    public List<ExpertiseRequest> getExpertiseRequestsByGeneralist(int generalistId) {
+        return expertiseRequestDao.findByGeneralistId(generalistId);
+    }
 }

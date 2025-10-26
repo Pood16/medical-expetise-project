@@ -31,7 +31,7 @@
             font-family: "Inter", system-ui, sans-serif;
             padding: 1rem;
         }
-        
+
         .container {
             width: 90%;
             margin: 0 auto;
@@ -73,7 +73,7 @@
         .nav-tab:hover:not(.active) {
             background: #444;
         }
-        
+
         .nav-tab a {
             text-decoration: none;
             color: inherit;
@@ -86,7 +86,6 @@
         .tab-content.active {
             display: block;
         }
-
         .btn {
             background: var(--accent);
             color: white;
@@ -99,7 +98,6 @@
             text-decoration: none;
             display: inline-block;
         }
-
         .btn:hover { background: var(--accent-hover); }
         .btn-secondary { background: var(--bg-tertiary); color: var(--text-secondary); }
         .btn-secondary:hover { background: #444; }
@@ -152,7 +150,7 @@
         tr:hover { background: var(--bg-tertiary); }
 
         .status-badge {
-            padding: 0.25rem 0.5rem;
+            padding: 0.5rem 2rem;
             border-radius: 4px;
             font-size: 0.8rem;
             font-weight: 500;
@@ -220,7 +218,7 @@
             <a href="${pageContext.request.contextPath}/generalist/consultations">Consultations</a>
         </button>
         <button class="nav-tab">
-            <a href="${pageContext.request.contextPath}/generalist/dashboard">Expertise Requests</a>
+            <a href="${pageContext.request.contextPath}/generalist/requests">Expertise Requests</a>
         </button>
     </div>
 </div>
@@ -256,12 +254,24 @@
                                 <c:when test="${consultation.status == 'PENDING'}">
                                     <span class="status-badge status-pending">Pending</span>
                                 </c:when>
-                                <c:when test="${consultation.status == 'SPECIALIST_IN_PROGRESS'}">
-                                    <span class="status-badge status-pending-opinion">Pending Opinion</span>
+                                <c:when test="${consultation.status == 'AWAITING_SPECIALIST_APPROVE'}">
+                                    <span class="status-badge status-pending-opinion">Awaiting Approval</span>
                                 </c:when>
-                                <c:when test="${consultation.status == 'TERMINATED'}">
+                                <c:when test="${consultation.status == 'SPECIALIST_IN_PROGRESS'}">
+                                    <span class="status-badge status-pending-opinion">In Progress</span>
+                                </c:when>
+                                <c:when test="${consultation.status == 'COMPLETED'}">
                                     <span class="status-badge status-completed">Completed</span>
                                 </c:when>
+                                <c:when test="${consultation.status == 'TERMINATED'}">
+                                    <span class="status-badge status-completed">Terminated</span>
+                                </c:when>
+                                <c:when test="${consultation.status == 'CANCELLED'}">
+                                    <span class="status-badge status-error">Cancelled</span>
+                                </c:when>
+                                <c:otherwise>
+                                    <span class="status-badge status-pending">${consultation.status}</span>
+                                </c:otherwise>
                             </c:choose>
                         </td>
                         <td>${consultation.totalCost} DH</td>
@@ -272,8 +282,8 @@
                                 <c:if test="${consultation.status == 'PENDING'}">
                                     <a href="${pageContext.request.contextPath}/generalist/consultation/treat?id=${consultation.id}"
                                        class="btn btn-success btn-small">Treat</a>
-                                    <a href="${pageContext.request.contextPath}/generalist/expertise/request?consultationId=${consultation.id}"
-                                       class="btn btn-warning btn-small">Request Expertise</a>
+                                    <a href="${pageContext.request.contextPath}/generalist/request-expertise?consultationId=${consultation.id}"
+                                       class="btn btn-warning btn-small">Request Specialist Opinion</a>
                                 </c:if>
                             </div>
                         </td>

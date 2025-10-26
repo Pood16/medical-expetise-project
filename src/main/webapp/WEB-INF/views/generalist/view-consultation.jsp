@@ -50,7 +50,7 @@
             background: var(--accent);
             color: white;
             border: none;
-            padding: 0.5rem 1rem;
+            padding: 1rem;
             border-radius: var(--radius);
             cursor: pointer;
             font-size: 0.9rem;
@@ -200,12 +200,24 @@
                         <c:when test="${consultation.status == 'PENDING'}">
                             <span class="status-badge status-pending">Pending</span>
                         </c:when>
-                        <c:when test="${consultation.status == 'SPECIALIST_IN_PROGRESS'}">
-                            <span class="status-badge status-pending-opinion">Pending Opinion</span>
+                        <c:when test="${consultation.status == 'AWAITING_SPECIALIST_APPROVE'}">
+                            <span class="status-badge status-pending-opinion">Awaiting Approval</span>
                         </c:when>
-                        <c:when test="${consultation.status == 'TERMINATED'}">
+                        <c:when test="${consultation.status == 'SPECIALIST_IN_PROGRESS'}">
+                            <span class="status-badge status-pending-opinion">In Progress</span>
+                        </c:when>
+                        <c:when test="${consultation.status == 'COMPLETED'}">
                             <span class="status-badge status-completed">Completed</span>
                         </c:when>
+                        <c:when test="${consultation.status == 'TERMINATED'}">
+                            <span class="status-badge status-completed">Terminated</span>
+                        </c:when>
+                        <c:when test="${consultation.status == 'CANCELLED'}">
+                            <span class="status-badge status-error">Cancelled</span>
+                        </c:when>
+                        <c:otherwise>
+                            <span class="status-badge status-pending">${consultation.status}</span>
+                        </c:otherwise>
                     </c:choose>
                 </div>
             </div>

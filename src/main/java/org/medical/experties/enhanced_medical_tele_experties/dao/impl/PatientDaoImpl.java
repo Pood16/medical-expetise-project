@@ -70,7 +70,9 @@ public class PatientDaoImpl extends GenericDaoImpl<Patient, Integer> implements 
         EntityManager em = getEntityManager();
         String sql =  "SELECT DISTINCT p FROM Patient p " +
                 "LEFT JOIN FETCH p.vitalSignsList v " +
-                "ORDER BY p.id, v.recordedAt DESC";
+                "JOIN p.queueEntry wq " +
+                "WHERE wq.status = 'WAITING' " ;
+//                "ORDER BY wq.addedAt, p.id, v.recordedAt DESC";;
         try {
             TypedQuery<Patient> query = em.createQuery(sql, Patient.class);
             List<Patient> patients = query.getResultList();

@@ -88,6 +88,47 @@
             border-bottom: 1px solid var(--border-color);
         }
         
+        .nav-header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 0;
+            margin-bottom: 2rem;
+        }
+        .header-right{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .nav-container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+        
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius);
+            transition: all var(--transition);
+        }
+        
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--text-primary);
+            background: var(--bg-tertiary);
+        }
+        
         .user-info {
             display: flex;
             align-items: center;
@@ -161,16 +202,96 @@
             color: var(--text-secondary);
             font-size: 0.9rem;
         }
+        
+        .requests-section {
+            margin-top: 2rem;
+        }
+        
+        .request-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: all var(--transition);
+        }
+        
+        .request-card:hover {
+            border-color: var(--accent);
+        }
+        
+        .request-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+        
+        .patient-info {
+            flex: 1;
+        }
+        
+        .request-meta {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.5rem;
+        }
+        
+        .priority-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .priority-urgent {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .priority-normal {
+            background: #f39c12;
+            color: white;
+        }
+        
+        .priority-non-urgent {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .status-pending {
+            background: #3498db;
+            color: white;
+        }
+        
+        .status-completed {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .no-requests {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-secondary);
+        }
+        
+        .no-requests-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="dashboard-header">
-            <div>
-                <h1>Specialist Dashboard</h1>
-                <p>Expertise requests and schedule management</p>
-            </div>
-            
+    <nav class="nav-header">
+        <div class="nav-container">
             <div class="user-info">
                 <div class="user-avatar">
                     ${user.firstName.charAt(0)}${user.lastName.charAt(0)}
@@ -183,57 +304,76 @@
                         Specialist
                     </div>
                 </div>
+            </div>
+            <div class="header-right">
+                <ul class="nav-links">
+                    <li><a href="${pageContext.request.contextPath}/specialist/dashboard" class="active">Requests</a></li>
+                    <li><a href="${pageContext.request.contextPath}/specialist/profile">Profile</a></li>
+                </ul>
                 <form method="post" action="${pageContext.request.contextPath}/logout" style="margin-left: 1rem;">
                     <button type="submit" class="btn logout-btn">Logout</button>
                 </form>
             </div>
         </div>
-        
-        <div class="dashboard-grid">
-            <div class="action-card" onclick="location.href='${pageContext.request.contextPath}/specialist/profile'">
-                <div class="action-icon">⚙️</div>
-                <h3>Configure Profile</h3>
-                <p>Set your consultation fee, specialty, and 30-minute consultation duration.</p>
-            </div>
-            
-            <div class="action-card" onclick="location.href='${pageContext.request.contextPath}/specialist/time-slots'">
-                <div class="action-icon">📅</div>
-                <h3>Manage Time Slots</h3>
-                <p>View and manage your 30-minute availability slots. System auto-updates past slots.</p>
-            </div>
-            
-            <div class="action-card" onclick="location.href='${pageContext.request.contextPath}/specialist/expertise-requests'">
-                <div class="action-icon">📨</div>
-                <h3>Expertise Requests</h3>
-                <p>View received requests filtered by status (PENDING/COMPLETED) and priority.</p>
-            </div>
-            
-            <div class="action-card" onclick="location.href='${pageContext.request.contextPath}/specialist/respond-expertise'">
-                <div class="action-icon">✍️</div>
-                <h3>Respond to Expertise</h3>
-                <p>Provide medical opinions and recommendations. Mark requests as completed.</p>
-            </div>
-        </div>
-        
-        <div class="card">
-            <h3>Time Slot Schedule</h3>
-            <p>Your predefined 30-minute consultation slots:</p>
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-top: 1rem;">
-                <div style="color: var(--text-secondary); font-size: 0.9rem;">
-                    <div>09:00–09:30 ✓ Available</div>
-                    <div>09:30–10:00 ✓ Available</div>
-                    <div>10:00–10:30 ✓ Available</div>
-                </div>
-                <div style="color: var(--text-secondary); font-size: 0.9rem;">
-                    <div>10:30–11:00 ✗ Unavailable</div>
-                    <div>11:00–11:30 ✓ Available</div>
-                    <div>11:30–12:00 ✓ Available</div>
-                </div>
-            </div>
-            <p style="margin-top: 1rem; font-size: 0.9rem;">
-                <strong>Auto-updates:</strong> Reserved slots become unavailable, past slots are archived, cancellations become available again.
-            </p>
-        </div>
+    </nav>
+    
+    <div class="container">
+            <h2>Active Expertise Requests</h2>
+            <c:choose>
+                <c:when test="${empty requests}">
+                    <div class="card no-requests">
+                        <div class="no-requests-icon">📭</div>
+                        <h3>No Requests Yet</h3>
+                        <p>You don't have any expertise requests at the moment. New requests will appear here when general practitioners need your expertise.</p>
+                    </div>
+                </c:when>
+                <c:otherwise>
+                    <c:forEach var="request" items="${requests}">
+                        <div class="request-card">
+                            <div class="request-header">
+                                <div class="patient-info">
+                                    <h3 style="margin-bottom: 0.5rem;">
+                                        Patient: ${request.consultation.patient.firstName} ${request.consultation.patient.lastName}
+                                    </h3>
+                                    <p style="margin-bottom: 0.5rem; color: var(--text-secondary);">
+                                        SSN: ${request.consultation.patient.socialSecurityNumber}
+                                    </p>
+                                    <p style="margin-bottom: 0;">
+                                        <strong>Question:</strong> ${request.question}
+                                    </p>
+                                </div>
+                                <div class="request-meta">
+                                    <span class="priority-badge priority-${request.priority.name().toLowerCase().replace('_', '-')}">
+                                        ${request.priority}
+                                    </span>
+                                    <span class="status-badge status-${request.status.name().toLowerCase()}">
+                                        ${request.status}
+                                    </span>
+                                    <small style="color: var(--text-secondary);">
+                                        ${request.createdAt.toLocalDate()}
+                                    </small>
+                                </div>
+                            </div>
+                            
+                            <c:if test="${request.timeSlot != null}">
+                                <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+                                    <p style="color: var(--text-secondary); margin: 0;">
+                                        <strong>Scheduled:</strong> ${request.timeSlot.startTime} - ${request.timeSlot.endTime}
+                                    </p>
+                                </div>
+                            </c:if>
+                            
+                            <c:if test="${request.status.name() == 'PENDING'}">
+                                <div style="margin-top: 1rem; text-align: right;">
+                                    <button onclick="location.href='${pageContext.request.contextPath}/specialist/respond?id=${request.id}'" class="btn">
+                                        Respond to Request
+                                    </button>
+                                </div>
+                            </c:if>
+                        </div>
+                    </c:forEach>
+                </c:otherwise>
+            </c:choose>
     </div>
 </body>
 </html>

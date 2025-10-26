@@ -15,4 +15,8 @@ public interface ExpertiseRequestDao extends GenericDao<ExpertiseRequest, Intege
     List<ExpertiseRequest> findBySpecialistIdAndStatus(int specialistId, ExpertiseRequestStatus status);
     
     List<ExpertiseRequest> findBySpecialistIdAndPriority(int specialistId, Priority priority);
+    
+    List<ExpertiseRequest> findBySpecialistIdWithRelationships(int specialistId);
+    
+    List<ExpertiseRequest> findByGeneralistId(int generalistId);
 }

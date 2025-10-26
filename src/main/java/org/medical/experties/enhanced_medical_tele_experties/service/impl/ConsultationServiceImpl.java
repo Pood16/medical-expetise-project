@@ -1,14 +1,7 @@
 package org.medical.experties.enhanced_medical_tele_experties.service.impl;
 
-import org.medical.experties.enhanced_medical_tele_experties.dao.ConsultationDao;
-import org.medical.experties.enhanced_medical_tele_experties.dao.DaoFactory;
-import org.medical.experties.enhanced_medical_tele_experties.dao.PatientDao;
-import org.medical.experties.enhanced_medical_tele_experties.dao.TechnicalProcedureDao;
-import org.medical.experties.enhanced_medical_tele_experties.dao.UserDao;
-import org.medical.experties.enhanced_medical_tele_experties.entity.Consultation;
-import org.medical.experties.enhanced_medical_tele_experties.entity.Generalist;
-import org.medical.experties.enhanced_medical_tele_experties.entity.Patient;
-import org.medical.experties.enhanced_medical_tele_experties.entity.TechnicalProcedure;
+import org.medical.experties.enhanced_medical_tele_experties.dao.*;
+import org.medical.experties.enhanced_medical_tele_experties.entity.*;
 import org.medical.experties.enhanced_medical_tele_experties.enums.ConsultationStatus;
 import org.medical.experties.enhanced_medical_tele_experties.enums.ProcedureType;
 import org.medical.experties.enhanced_medical_tele_experties.service.ConsultationService;
@@ -24,6 +17,7 @@ public class ConsultationServiceImpl implements ConsultationService {
     private final PatientDao patientDao;
     private final UserDao userDao;
     private final TechnicalProcedureDao procedureDao;
+    private final WaitingQueueDao waitingQueue;
     
     public ConsultationServiceImpl() {
         DaoFactory factory = DaoFactory.getInstance();
@@ -31,6 +25,7 @@ public class ConsultationServiceImpl implements ConsultationService {
         this.patientDao = factory.getPatientDao();
         this.userDao = factory.getUserDao();
         this.procedureDao = factory.getTechnicalProcedureDao();
+        this.waitingQueue = factory.getWaitingQueueDao();
     }
     
     @Override
@@ -47,7 +42,10 @@ public class ConsultationServiceImpl implements ConsultationService {
             consultation.setConsultationDate(LocalDateTime.now());
             consultation.setStatus(ConsultationStatus.PENDING);
             consultation.setCost(new BigDecimal("150.00"));
-            
+            Optional<WaitingQueue> waitingQueue1 = waitingQueue.findByPatientId(patientId);
+            if(waitingQueue1.isPresent()){
+                waitingQueue.delete(waitingQueue1.get());
+            }
             return consultationDao.save(consultation);
         }
         throw new IllegalArgumentException("Patient or Generalist not found");
@@ -140,6 +138,17 @@ public class ConsultationServiceImpl implements ConsultationService {
                 }
             }
             
+            return consultationDao.update(consultation);
+        }
+        throw new IllegalArgumentException("Consultation not found with id: " + consultationId);
+    }
+    
+    @Override
+    public Consultation updateConsultationStatus(int consultationId, ConsultationStatus status) {
+        Optional<Consultation> consultationOpt = consultationDao.findById(consultationId);
+        if (consultationOpt.isPresent()) {
+            Consultation consultation = consultationOpt.get();
+            consultation.setStatus(status);
             return consultationDao.update(consultation);
         }
         throw new IllegalArgumentException("Consultation not found with id: " + consultationId);

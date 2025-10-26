@@ -1,4 +1,4 @@
-package org.medical.experties.enhanced_medical_tele_experties.controller.generalist;
+package org.medical.experties.enhanced_medical_tele_experties.controller.generalist.patient;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
