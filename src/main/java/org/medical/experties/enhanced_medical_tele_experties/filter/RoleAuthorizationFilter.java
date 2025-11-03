@@ -15,14 +15,13 @@ public class RoleAuthorizationFilter implements Filter {
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain) 
             throws IOException, ServletException {
+
         
         HttpServletRequest httpRequest = (HttpServletRequest) request;
         HttpServletResponse httpResponse = (HttpServletResponse) response;
-        
-        String requestURI = httpRequest.getRequestURI();
-        String contextPath = httpRequest.getContextPath();
-        String path = requestURI.substring(contextPath.length());
-        
+
+        String path  = httpRequest.getRequestURI().substring(httpRequest.getContextPath().length());
+
         Role requiredRole = getRequiredRole(path);
         
         if (requiredRole != null && !SessionUtil.hasRole(httpRequest, requiredRole)) {

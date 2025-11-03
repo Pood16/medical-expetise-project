@@ -53,7 +53,7 @@ public class SelectTimeSlotServlet extends HttpServlet {
                 return;
             }
             
-            // Get available time slots for the specialist
+
             List<TimeSlot> availableSlots = expertiseService.getAvailableTimeSlots(specialistId);
             
             request.setAttribute("consultation", consultationOpt.get());

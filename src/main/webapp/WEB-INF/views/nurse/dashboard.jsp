@@ -518,7 +518,7 @@
            let errorAlert = document.getElementById('errorAlert');
             if (successAlert) successAlert.style.display = 'none';
             if (errorAlert) errorAlert.style.display = 'none';
-        }, 500);
+        }, 5000);
     </script>
 </body>
 </html>

@@ -26,10 +26,14 @@ public interface ExpertiseService {
     
     List<ExpertiseRequest> getExpertiseRequestsBySpecialistAndPriority(int specialistId, Priority priority);
 
-    ExpertiseResponse respondToExpertise(int requestId, String opinion, String recommendations);
-    
     List<ExpertiseRequest> getExpertiseRequestsWithRelationships(int specialistId);
-    
+
     List<ExpertiseRequest> getExpertiseRequestsByGeneralist(int generalistId);
+
+    ExpertiseRequest getExpertiseRequestById(int requestId);
+
+    ExpertiseRequest getRequestByIdWithRelationships(int requestId);
+
+    ExpertiseResponse respondToExpertise(int requestId, String opinion, String recommendations);
 
 }

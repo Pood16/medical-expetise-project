@@ -53,12 +53,13 @@ public class SelectSpecialistServlet extends HttpServlet {
                 return;
             }
             
-            // Use Stream API to filter specialists by specialty and sort by fee
-            List<Specialist> specialists = expertiseService.getSpecialistsBySpecialty(specialty)
-                .stream()
-                .filter(s -> s.getFee() != null) // Only specialists with set fees
-                .sorted(Comparator.comparing(Specialist::getFee))
-                .collect(Collectors.toList());
+
+            List<Specialist> specialists = expertiseService
+                    .getSpecialistsBySpecialty(specialty)
+                    .stream()
+                    .filter(s -> s.getFee() != null)
+                    .sorted(Comparator.comparing(Specialist::getFee))
+                    .toList();
             
             request.setAttribute("consultation", consultationOpt.get());
             request.setAttribute("specialty", specialty);

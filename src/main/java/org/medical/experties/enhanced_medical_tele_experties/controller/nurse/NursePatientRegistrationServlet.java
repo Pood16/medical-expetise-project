@@ -37,7 +37,7 @@ public class NursePatientRegistrationServlet extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response) 
             throws ServletException, IOException {
         
-        if (!CSRFUtil.validateToken(request, request.getSession())) {
+        if (!CSRFUtil.validateToken(request)) {
             response.sendError(HttpServletResponse.SC_FORBIDDEN, "Invalid CSRF token");
             return;
         }

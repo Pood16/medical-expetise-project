@@ -62,7 +62,7 @@ public class GeneralistConsultationTreatServlet extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response) 
             throws ServletException, IOException {
         
-        if (!CSRFUtil.validateToken(request, request.getSession())) {
+        if (!CSRFUtil.validateToken(request)) {
             request.getSession().setAttribute("error", "Invalid request");
             response.sendRedirect(request.getContextPath() + "/generalist/consultations");
             return;

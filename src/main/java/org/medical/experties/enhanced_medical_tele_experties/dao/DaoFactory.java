@@ -11,6 +11,7 @@ public class DaoFactory {
     private final SpecialistDao specialistDao;
     private final ConsultationDao consultationDao;
     private final ExpertiseRequestDao expertiseRequestDao;
+    private final ExpertiseResponseDao expertiseResponseDao;
     private final TimeSlotDao timeSlotDao;
     private final WaitingQueueDao waitingQueueDao;
     private final VitalSignDao vitalSignDao;
@@ -26,6 +27,7 @@ public class DaoFactory {
         this.waitingQueueDao = new WaitingQueueDaoImpl();
         this.vitalSignDao = new VitalSignDaoImpl();
         this.technicalProcedureDao = new TechnicalProcedureDaoImpl();
+        this.expertiseResponseDao = new ExpertiseResponseDaoImpl();
     }
     
     public static synchronized DaoFactory getInstance() {
@@ -44,4 +46,7 @@ public class DaoFactory {
     public WaitingQueueDao getWaitingQueueDao() { return waitingQueueDao; }
     public VitalSignDao getVitalSignDao() { return vitalSignDao; }
     public TechnicalProcedureDao getTechnicalProcedureDao() { return technicalProcedureDao; }
+    public ExpertiseResponseDao getExpertiseResponseDao() {
+        return expertiseResponseDao;
+    }
 }

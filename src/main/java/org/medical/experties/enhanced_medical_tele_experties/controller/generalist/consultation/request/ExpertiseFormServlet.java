@@ -67,6 +67,7 @@ public class ExpertiseFormServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) 
             throws ServletException, IOException {
+        System.err.println("Form submitted here");
         
         try {
             int consultationId = Integer.parseInt(request.getParameter("consultationId"));
@@ -75,13 +76,10 @@ public class ExpertiseFormServlet extends HttpServlet {
             String question = request.getParameter("question");
             Priority priority = Priority.valueOf(request.getParameter("priority"));
             
-            // Create expertise request
+
             ExpertiseRequest expertiseRequest = expertiseService.createExpertiseRequest(
                 consultationId, specialistId, timeSlotId, question, priority);
-            
-            // Update consultation status to AWAITING_SPECIALIST_APPROVE
-            consultationService.updateConsultationStatus(consultationId, ConsultationStatus.AWAITING_SPECIALIST_APPROVE);
-            
+
             request.getSession().setAttribute("success", "Expertise request submitted successfully");
             response.sendRedirect(request.getContextPath() + "/generalist/consultations");
             

@@ -42,7 +42,7 @@ public class LoginServlet extends HttpServlet {
         
         HttpSession session = request.getSession();
 
-        if (!CSRFUtil.validateToken(request, session)) {
+        if (!CSRFUtil.validateToken(request)) {
             response.sendError(HttpServletResponse.SC_FORBIDDEN, "Invalid CSRF token");
             return;
         }
