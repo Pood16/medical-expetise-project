@@ -3,6 +3,7 @@ package org.medical.experties.enhanced_medical_tele_experties.service.impl;
 import org.medical.experties.enhanced_medical_tele_experties.dao.ConsultationDao;
 import org.medical.experties.enhanced_medical_tele_experties.dao.DaoFactory;
 import org.medical.experties.enhanced_medical_tele_experties.dao.ExpertiseRequestDao;
+import org.medical.experties.enhanced_medical_tele_experties.dao.ExpertiseResponseDao;
 import org.medical.experties.enhanced_medical_tele_experties.dao.SpecialistDao;
 import org.medical.experties.enhanced_medical_tele_experties.dao.TimeSlotDao;
 import org.medical.experties.enhanced_medical_tele_experties.entity.Consultation;
@@ -25,6 +26,7 @@ public class ExpertiseServiceImpl implements ExpertiseService {
     private final SpecialistDao specialistDao;
     private final TimeSlotDao timeSlotDao;
     private final ExpertiseRequestDao expertiseRequestDao;
+    private final ExpertiseResponseDao expertiseResponseDao;
     private final ConsultationDao consultationDao;
     
     public ExpertiseServiceImpl() {
@@ -32,6 +34,7 @@ public class ExpertiseServiceImpl implements ExpertiseService {
         this.specialistDao = factory.getSpecialistDao();
         this.timeSlotDao = factory.getTimeSlotDao();
         this.expertiseRequestDao = factory.getExpertiseRequestDao();
+        this.expertiseResponseDao = factory.getExpertiseResponseDao();
         this.consultationDao = factory.getConsultationDao();
     }
     
@@ -94,32 +97,7 @@ public class ExpertiseServiceImpl implements ExpertiseService {
     public List<ExpertiseRequest> getExpertiseRequestsBySpecialistAndPriority(int specialistId, Priority priority) {
         return expertiseRequestDao.findBySpecialistIdAndPriority(specialistId, priority);
     }
-    
-    @Override
-    public ExpertiseResponse respondToExpertise(int requestId, String opinion, String recommendations) {
-        Optional<ExpertiseRequest> requestOpt = expertiseRequestDao.findById(requestId);
-        if (requestOpt.isPresent()) {
-            ExpertiseRequest request = requestOpt.get();
-            
-            // Create response
-            ExpertiseResponse response = new ExpertiseResponse();
-            response.setRequest(request);
-            response.setSpecialistOpinion(opinion);
-            response.setSpecialistRecommendations(recommendations);
-            
-            // Update request status
-            request.setStatus(ExpertiseRequestStatus.COMPLETED);
-            expertiseRequestDao.update(request);
-            
-            // Update consultation status
-            request.getConsultation().setStatus(ConsultationStatus.PENDING);
-            consultationDao.update(request.getConsultation());
-            
-            return response;
-        }
-        throw new IllegalArgumentException("Expertise request not found with id: " + requestId);
-    }
-    
+
     @Override
     public List<ExpertiseRequest> getExpertiseRequestsWithRelationships(int specialistId) {
         return expertiseRequestDao.findBySpecialistIdWithRelationships(specialistId);
@@ -129,4 +107,55 @@ public class ExpertiseServiceImpl implements ExpertiseService {
     public List<ExpertiseRequest> getExpertiseRequestsByGeneralist(int generalistId) {
         return expertiseRequestDao.findByGeneralistId(generalistId);
     }
+    
+    @Override
+    public ExpertiseRequest getExpertiseRequestById(int requestId) {
+        Optional<ExpertiseRequest> request = expertiseRequestDao.findById(requestId);
+        return request.orElse(null);
+    }
+    
+    @Override
+    public ExpertiseRequest getRequestByIdWithRelationships(int requestId) {
+        return expertiseRequestDao.findRequestByIdWithRelationships(requestId);
+    }
+
+    @Override
+    public ExpertiseResponse respondToExpertise(int requestId, String opinion, String recommendations) {
+
+        if (opinion == null || opinion.trim().isEmpty()) {
+            throw new IllegalArgumentException("Medical opinion is required");
+        }
+        if (recommendations == null || recommendations.trim().isEmpty()) {
+            throw new IllegalArgumentException("Recommendations are required");
+        }
+
+        ExpertiseRequest request = expertiseRequestDao.findRequestByIdWithRelationships(requestId);
+        if (request == null) {
+            throw new IllegalArgumentException("Expertise request not found with id: " + requestId);
+        }
+
+        if (request.getStatus() != ExpertiseRequestStatus.PENDING) {
+            throw new IllegalStateException("Request is not in PENDING status");
+        }
+
+
+        ExpertiseResponse response = new ExpertiseResponse();
+        response.setRequest(request);
+        response.setSpecialistOpinion(opinion.trim());
+        response.setSpecialistRecommendations(recommendations.trim());
+        ExpertiseResponse savedResponse = expertiseResponseDao.save(response);
+
+
+        request.setStatus(ExpertiseRequestStatus.COMPLETED);
+        expertiseRequestDao.update(request);
+
+        request.getConsultation().setStatus(ConsultationStatus.COMPLETED);
+        consultationDao.update(request.getConsultation());
+
+        if (request.getTimeSlot() != null) {
+            request.getTimeSlot().setStatus(TimeSlotStatus.AVAILABLE);
+            timeSlotDao.update(request.getTimeSlot());
+        }
+        return savedResponse;
+}
 }

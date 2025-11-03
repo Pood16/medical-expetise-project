@@ -59,7 +59,7 @@ public class GeneralistConsultationServlet extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws IOException {
 
-        if (!CSRFUtil.validateToken(request, request.getSession())) {
+        if (!CSRFUtil.validateToken(request)) {
             request.getSession().setAttribute("error", "Invalid request");
             response.sendRedirect(request.getContextPath() + "/generalist/dashboard");
             return;
@@ -72,10 +72,12 @@ public class GeneralistConsultationServlet extends HttpServlet {
             Generalist generalist = (Generalist) SessionUtil.getCurrentUser(request);
             consultationService.createConsultation(patientId, generalist.getId(), purpose, observations);
             request.getSession().setAttribute("success", "Consultation started successfully");
+            response.sendRedirect(request.getContextPath() + "/generalist/consultations");
         } catch (Exception e) {
             request.getSession().setAttribute("error", "Error creating consultation: " + e.getMessage());
+            response.sendRedirect(request.getContextPath() + "/generalist/dashboard");
         }
 
-        response.sendRedirect(request.getContextPath() + "/generalist/dashboard");
+
     }
 }

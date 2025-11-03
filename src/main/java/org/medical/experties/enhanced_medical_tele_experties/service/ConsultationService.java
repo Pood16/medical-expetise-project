@@ -30,6 +30,8 @@ public interface ConsultationService {
     List<Consultation> getConsultationsByGeneralistWithRelationships(int generalistId);
     
     Optional<Consultation> getConsultationByIdWithRelationships(int consultationId);
+    
+    Consultation updateConsultationStatus(int consultationId, ConsultationStatus status);
 
     
 }

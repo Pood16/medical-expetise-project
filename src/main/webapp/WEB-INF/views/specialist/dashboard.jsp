@@ -92,7 +92,7 @@
             background: var(--bg-secondary);
             border-bottom: 1px solid var(--border-color);
             padding: 1rem 0;
-            margin-bottom: 2rem;
+            margin-bottom: 1rem;
         }
         .header-right{
             display: flex;
@@ -318,62 +318,81 @@
     </nav>
     
     <div class="container">
-            <h2>Active Expertise Requests</h2>
+        <div class="requests-section">
+            <h2>Expertise Requests</h2>
             <c:choose>
                 <c:when test="${empty requests}">
-                    <div class="card no-requests">
-                        <div class="no-requests-icon">📭</div>
-                        <h3>No Requests Yet</h3>
-                        <p>You don't have any expertise requests at the moment. New requests will appear here when general practitioners need your expertise.</p>
+                    <div class="no-requests">
+                        <div class="no-requests-icon">📋</div>
+                        <h3>No Expertise Requests</h3>
+                        <p>You don't have any pending expertise requests at the moment.</p>
                     </div>
                 </c:when>
                 <c:otherwise>
-                    <c:forEach var="request" items="${requests}">
-                        <div class="request-card">
-                            <div class="request-header">
-                                <div class="patient-info">
-                                    <h3 style="margin-bottom: 0.5rem;">
-                                        Patient: ${request.consultation.patient.firstName} ${request.consultation.patient.lastName}
-                                    </h3>
-                                    <p style="margin-bottom: 0.5rem; color: var(--text-secondary);">
-                                        SSN: ${request.consultation.patient.socialSecurityNumber}
-                                    </p>
-                                    <p style="margin-bottom: 0;">
-                                        <strong>Question:</strong> ${request.question}
-                                    </p>
-                                </div>
-                                <div class="request-meta">
-                                    <span class="priority-badge priority-${request.priority.name().toLowerCase().replace('_', '-')}">
-                                        ${request.priority}
-                                    </span>
-                                    <span class="status-badge status-${request.status.name().toLowerCase()}">
-                                        ${request.status}
-                                    </span>
-                                    <small style="color: var(--text-secondary);">
-                                        ${request.createdAt.toLocalDate()}
-                                    </small>
-                                </div>
-                            </div>
-                            
-                            <c:if test="${request.timeSlot != null}">
-                                <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
-                                    <p style="color: var(--text-secondary); margin: 0;">
-                                        <strong>Scheduled:</strong> ${request.timeSlot.startTime} - ${request.timeSlot.endTime}
-                                    </p>
-                                </div>
-                            </c:if>
-                            
-                            <c:if test="${request.status.name() == 'PENDING'}">
-                                <div style="margin-top: 1rem; text-align: right;">
-                                    <button onclick="location.href='${pageContext.request.contextPath}/specialist/respond?id=${request.id}'" class="btn">
-                                        Respond to Request
-                                    </button>
-                                </div>
-                            </c:if>
-                        </div>
-                    </c:forEach>
+                    <div class="card">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="border-bottom: 1px solid var(--border-color);">
+                                    <th style="padding: 1rem; text-align: left; color: var(--text-secondary);">Patient</th>
+                                    <th style="padding: 1rem; text-align: left; color: var(--text-secondary);">Generalist</th>
+                                    <th style="padding: 1rem; text-align: left; color: var(--text-secondary);">Question</th>
+                                    <th style="padding: 1rem; text-align: left; color: var(--text-secondary);">Priority</th>
+                                    <th style="padding: 1rem; text-align: left; color: var(--text-secondary);">Status</th>
+                                    <th style="padding: 1rem; text-align: left; color: var(--text-secondary);">Created</th>
+                                    <th style="padding: 1rem; text-align: left; color: var(--text-secondary);">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <c:forEach var="request" items="${requests}">
+                                    <tr style="border-bottom: 1px solid var(--border-color);">
+                                        <td style="padding: 1rem;">
+                                            ${request.consultation.patient.firstName} ${request.consultation.patient.lastName}
+                                        </td>
+                                        <td style="padding: 1rem;">
+                                            Dr. ${request.consultation.generalist.firstName} ${request.consultation.generalist.lastName}
+                                        </td>
+                                        <td style="padding: 1rem; max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${request.question}">
+                                            ${request.question}
+                                        </td>
+                                        <td style="padding: 1rem;">
+                                            <span class="priority-badge priority-${request.priority.name().toLowerCase().replace('_', '-')}">
+                                                ${request.priority}
+                                            </span>
+                                        </td>
+                                        <td style="padding: 1rem;">
+                                            <c:choose>
+                                                <c:when test="${request.status == 'PENDING'}">
+                                                    <span class="status-badge status-pending">Pending</span>
+                                                </c:when>
+                                                <c:when test="${request.status == 'COMPLETED'}">
+                                                    <span class="status-badge status-completed">Completed</span>
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <span class="status-badge status-pending">${request.status}</span>
+                                                </c:otherwise>
+                                            </c:choose>
+                                        </td>
+                                        <td style="padding: 1rem;">
+                                            ${request.createdAt.toLocalDate()}
+                                        </td>
+                                        <td style="padding: 1rem;">
+                                            <c:choose>
+                                                <c:when test="${request.status == 'PENDING'}">
+                                                    <a href="${pageContext.request.contextPath}/specialist/response?requestId=${request.id}" class="btn" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;">Respond</a>
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <a href="${pageContext.request.contextPath}/specialist/view?id=${request.id}" class="btn" style="font-size: 0.8rem; padding: 0.4rem 0.8rem; background: var(--bg-tertiary); color: var(--text-secondary);">View</a>
+                                                </c:otherwise>
+                                            </c:choose>
+                                        </td>
+                                    </tr>
+                                </c:forEach>
+                            </tbody>
+                        </table>
+                    </div>
                 </c:otherwise>
             </c:choose>
+        </div>
     </div>
 </body>
 </html>

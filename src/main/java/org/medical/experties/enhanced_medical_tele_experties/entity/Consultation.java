@@ -37,7 +37,7 @@ public class Consultation {
     private String observations;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = false, length = 50)
     private ConsultationStatus status = ConsultationStatus.PENDING;
 
     @Lob

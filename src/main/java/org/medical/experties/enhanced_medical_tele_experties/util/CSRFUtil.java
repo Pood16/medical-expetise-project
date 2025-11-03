@@ -17,8 +17,8 @@ public class CSRFUtil {
         return Base64.getUrlEncoder().withoutPadding().encodeToString(tokenBytes);
     }
     
-    public static boolean validateToken(HttpServletRequest request, HttpSession session) {
-        String sessionToken = (String) session.getAttribute("csrfToken");
+    public static boolean validateToken(HttpServletRequest request) {
+        String sessionToken = (String) request.getSession().getAttribute("csrfToken");
         String requestToken = request.getParameter("csrfToken");
         
         if (sessionToken == null || requestToken == null) {

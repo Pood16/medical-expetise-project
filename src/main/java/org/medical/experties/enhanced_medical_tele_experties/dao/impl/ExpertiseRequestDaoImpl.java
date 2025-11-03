@@ -7,11 +7,33 @@ import org.medical.experties.enhanced_medical_tele_experties.enums.ExpertiseRequ
 import org.medical.experties.enhanced_medical_tele_experties.enums.Priority;
 
 import java.util.List;
+import java.util.Optional;
 
 public class ExpertiseRequestDaoImpl extends GenericDaoImpl<ExpertiseRequest, Integer> implements ExpertiseRequestDao {
     
     public ExpertiseRequestDaoImpl() {
         super(ExpertiseRequest.class);
+    }
+
+    @Override
+    public ExpertiseRequest findRequestByIdWithRelationships(int requestId){
+        EntityManager em = getEntityManager();
+        try {
+            return em.createQuery(
+                            "SELECT er FROM ExpertiseRequest er " +
+                                    "LEFT JOIN FETCH er.consultation c " +
+                                    "LEFT JOIN FETCH c.patient p " +
+                                    "LEFT JOIN FETCH c.generalist g " +
+                                    "LEFT JOIN FETCH er.timeSlot ts " +
+                                    "LEFT JOIN FETCH er.response resp " +
+                                    "WHERE er.id = :requestId", ExpertiseRequest.class)
+                    .setParameter("requestId", requestId)
+                    .getSingleResult();
+        } catch (Exception e) {
+            return null;
+        } finally {
+            em.close();
+        }
     }
     
     @Override
@@ -76,6 +98,7 @@ public class ExpertiseRequestDaoImpl extends GenericDaoImpl<ExpertiseRequest, In
                 "SELECT er FROM ExpertiseRequest er " +
                 "LEFT JOIN FETCH er.consultation c " +
                 "LEFT JOIN FETCH c.patient p " +
+                "LEFT JOIN FETCH c.generalist g " +
                 "LEFT JOIN FETCH er.timeSlot ts " +
                 "LEFT JOIN FETCH er.response resp " +
                 "WHERE er.specialist.id = :specialistId " +
